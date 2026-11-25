@@ -2,3 +2,9 @@ User-agent: *
 Disallow: /manage/
 Disallow: /account/
 Disallow: /sandbox/
+
+Sitemap: https://www.prospectorminerals.com/sitemap.xml
+Sitemap: https://www.prospectorminerals.com/articles/sitemap.xml
+Sitemap: https://www.prospectorminerals.com/localities/sitemap.xml
+Sitemap: https://www.prospectorminerals.com/minerals/sitemap.xml
+Sitemap: https://www.prospectorminerals.com/photos/sitemap.xml
