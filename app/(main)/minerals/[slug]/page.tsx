@@ -1,4 +1,5 @@
 import Gallery from "@/components/minerals/mineral-gallery";
+import MDX from "@/components/mdx";
 import MineralTags from "@/components/minerals/mineral-tags";
 import PropertyTable from "@/components/property-table";
 import { fetchMinerals } from "@/lib/fetchers";
@@ -91,12 +92,12 @@ export default async function Page(props: { params: Promise<{ slug: string }> })
             {mineral.photos && <Gallery data={mineral.photos.map((obj) => { return { id: obj.photo.id, title: obj.photo.name ? obj.photo.name : undefined, caption: obj.photo.locality ? obj.photo.locality.name : obj.photo.locality_fallback || undefined, image: obj.photo.image ? obj.photo.image : undefined } })}/> }
             <div className="flex w-full flex-col sm:flex-row my-5 sm:my-10">
                 <div className="w-full sm:pr-12">
-                    {mineral.description && (<p>{mineral.description}</p>)}
+                    {mineral.description && <MDX source={mineral.description} variant="inline" />}
                     {descriptionFields.map((obj, index) =>
                     (
                         <div className="space-y-2 my-6" key={index}>
                             <h2 className="font-semibold text-3xl sm:text-4xl mb-4">{obj.property}</h2>
-                            <p>{obj.value}</p>
+                            <MDX source={obj.value} variant="inline" />
                         </div>
                     )
                     )}
