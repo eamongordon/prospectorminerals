@@ -1,6 +1,6 @@
 import Link from "next/link";
 import BlurImage from "@/components/blur-image";
-import { placeholderBlurhash, toDateString } from "@/lib/utils";
+import { placeholderBlurhash, toArticleCardDateString } from "@/lib/utils";
 
 export type RelatedArticle = {
     title: string | null;
@@ -10,6 +10,7 @@ export type RelatedArticle = {
     imageBlurhash: string | null;
     publishedAt: Date | null;
     createdAt: Date;
+    revisedAt: Date | null;
 }
 
 // a compact version of the rows on the /articles page
@@ -37,7 +38,7 @@ export default function RelatedArticles({ title, articles }: { title: string, ar
                             </div>
                             <div className="flex min-w-0 flex-col justify-center gap-1">
                                 <p className="text-sm opacity-70">
-                                    {toDateString(article.publishedAt || article.createdAt)}
+                                    {toArticleCardDateString(article)}
                                 </p>
                                 <h3 className="text-xl font-bold sm:text-2xl">{article.title}</h3>
                                 {article.description ? <p className="line-clamp-2">{article.description}</p> : null}

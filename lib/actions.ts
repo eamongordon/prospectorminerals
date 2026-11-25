@@ -517,6 +517,16 @@ export const updatePostMetadata = async (
           imageBlurhash: blurhash,
         },
       });
+    } else if (key === "revisedAt") {
+      // stored at midday UTC so the date reads the same in every timezone
+      response = await prisma.post.update({
+        where: {
+          slug: slug,
+        },
+        data: {
+          revisedAt: typeof value === "string" && value ? new Date(`${value}T12:00:00Z`) : null,
+        },
+      });
     } else {
       response = await prisma.post.update({
         where: {

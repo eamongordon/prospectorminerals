@@ -100,6 +100,7 @@ model Post {
   updatedAt     DateTime  @updatedAt
   published     Boolean   @default(false)
   publishedAt   DateTime?
+  revisedAt     DateTime?
   number        Int       @unique @default(autoincrement())
 
   @@unique([slug])

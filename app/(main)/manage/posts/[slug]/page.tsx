@@ -60,6 +60,18 @@ export default async function PostPage(props: { params: Promise<{ slug: string }
                   handleSubmit={updatePostMetadata}
                 />
 
+                <Form
+                  title="Last updated"
+                  description="Shown beside the publish date as &quot;Updated&quot;. Set this when you make a meaningful revision to the article."
+                  helpText="Clear the date to hide it."
+                  inputAttrs={{
+                    name: "revisedAt",
+                    type: "date",
+                    defaultValue: data?.revisedAt ? data.revisedAt.toISOString().slice(0, 10) : undefined,
+                  }}
+                  handleSubmit={updatePostMetadata}
+                />
+
                 <DeleteForm type="post" name={data?.title!} />
               </div>
             </div>

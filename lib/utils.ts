@@ -62,6 +62,26 @@ export const toDateString = (date: Date) => {
   });
 };
 
+// "Aug 16, 2020", or "Aug 16, 2020 · Updated Nov 25, 2026" once an article has been revised
+export const toArticleDateString = ({ publishedAt, createdAt, revisedAt }: { publishedAt?: Date | null, createdAt: Date, revisedAt?: Date | null }) => {
+  const published = toDateString(publishedAt || createdAt);
+  if (!revisedAt) {
+    return published;
+  }
+  const revised = toDateString(revisedAt);
+  return revised === published ? published : `${published} · Updated ${revised}`;
+};
+
+// one short date for lists and cards: "Updated Nov 25, 2026" if revised, otherwise the publish date
+export const toArticleCardDateString = ({ publishedAt, createdAt, revisedAt }: { publishedAt?: Date | null, createdAt: Date, revisedAt?: Date | null }) => {
+  const published = toDateString(publishedAt || createdAt);
+  if (!revisedAt) {
+    return published;
+  }
+  const revised = toDateString(revisedAt);
+  return revised === published ? published : `Updated ${revised}`;
+};
+
 export const random = (min: number, max: number) => {
   return Math.floor(Math.random() * (max - min + 1) + min);
 };

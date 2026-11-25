@@ -7,7 +7,7 @@ import type { ArticlesFilterObj, PhotosSortObj } from '@/types/types';
 import type { Post } from '@prisma/client';
 import BlurImage from '../blur-image';
 import Link from 'next/link';
-import { toDateString } from '@/lib/utils';
+import { toArticleCardDateString } from '@/lib/utils';
 
 export default function InfiniteScrollArticles({
   filterObj,
@@ -87,7 +87,7 @@ export default function InfiniteScrollArticles({
                   ) : null}
                   <div className={`w-full ${article.image ? "sm:w-[55%]" : ""} flex flex-col justify-center gap-4`}>
                     <p className="text-sm opacity-70">
-                      {toDateString(article.publishedAt || article.createdAt)}
+                      {toArticleCardDateString(article)}
                     </p>
                     <h3 className="text-4xl font-bold">{article.title}</h3>
                     <p className="text-lg">{article.description}</p>

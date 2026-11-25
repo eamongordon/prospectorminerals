@@ -386,6 +386,8 @@ export async function fetchPosts({ filterObj, cursor, limit, sortObj, fieldset }
       image: true,
       imageBlurhash: true,
       createdAt: true,
+      publishedAt: true,
+      revisedAt: true,
       number: true,
       description: true,
       id: true,
@@ -506,6 +508,7 @@ const postLinkSelect = {
   imageBlurhash: true,
   publishedAt: true,
   createdAt: true,
+  revisedAt: true,
 } satisfies Prisma.PostSelect;
 
 const CLASS_ARTICLE_SUFFIX = "-mineral-classes";
