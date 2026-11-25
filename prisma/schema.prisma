@@ -73,8 +73,11 @@ model Mineral {
   hardness_min           Decimal?
   hardness_max           Decimal?
   description            String?
+  identification         String?
+  formation              String?
   uses                   String?
   localities_description String?
+  references             String?
   associatedWith         Mineral[]        @relation("MineralAssociates")
   associates             Mineral[]        @relation("MineralAssociates")
   localities             Locality[]
@@ -132,6 +135,7 @@ model Locality {
   type              String
   coordinates_known Boolean
   description       String?
+  references        String?
   latitude          Decimal
   longitude         Decimal
   number            Int                                  @unique @default(autoincrement())

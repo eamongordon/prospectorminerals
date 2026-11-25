@@ -1,4 +1,6 @@
-import { getPostData } from "@/lib/fetchers";
+import { fetchClassArticleMinerals, getPostData } from "@/lib/fetchers";
+import MineralTags from "@/components/minerals/mineral-tags";
+import type { MineralListItem } from "@/types/types";
 import { notFound } from "next/navigation";
 import BlurImage from "@/components/blur-image";
 import MDX from "@/components/mdx";
@@ -42,6 +44,8 @@ export default async function SitePostPage(
     notFound();
   }
 
+  const classMinerals = await fetchClassArticleMinerals({ slug: data.slug, title: data.title });
+
   return (
     <>
       <main className="my-5">
@@ -68,6 +72,12 @@ export default async function SitePostPage(
           />
         </div>
         <MDX source={data.transformedContent} />
+        {classMinerals.length > 0 ? (
+          <div className="m-auto mt-10 w-11/12 max-w-prose space-y-2 sm:w-3/4 sm:text-lg">
+            <h2 className="font-semibold text-3xl sm:text-4xl mb-4">Minerals in this Class</h2>
+            <MineralTags tags={classMinerals.map((mineral) => { return { slug: mineral.slug, name: mineral.name, image: mineral.photos.length > 0 && mineral.photos[0].photo.image ? mineral.photos[0].photo.image : undefined, imageBlurhash: mineral.photos.length > 0 && mineral.photos[0].photo.imageBlurhash ? mineral.photos[0].photo.imageBlurhash : undefined } as MineralListItem })} />
+          </div>
+        ) : null}
       </main>
     </>
   );

@@ -3,7 +3,8 @@ import LocalityMapWrapper from '@/components/localities/locality-map-wrapper';
 import PropertyTable from '@/components/property-table';
 import Gallery from '@/components/minerals/mineral-gallery';
 import MineralTags from '@/components/minerals/mineral-tags';
-import { fetchLocalities } from '@/lib/fetchers';
+import RelatedArticles from '@/components/articles/related-articles';
+import { fetchLocalities, fetchLocalityArticles } from '@/lib/fetchers';
 import { Skeleton } from "@heroui/react";
 import { notFound } from "next/navigation";
 import { Suspense } from 'react';
@@ -70,6 +71,7 @@ export default async function Page(props: { params: Promise<{ slug: string }> })
     }
     const convertedLocalityResult = convertLocalityDataToComponentType(localityResult.results);
     const locality = convertedLocalityResult[0];
+    const articles = await fetchLocalityArticles(params.slug);
     let tableData = [];
     if (locality.longitude) {
         tableData.push({ property: "Longitude", value: locality.longitude.toString() });
@@ -103,6 +105,13 @@ export default async function Page(props: { params: Promise<{ slug: string }> })
                         <h2 className="font-semibold text-3xl sm:text-4xl mb-4">Minerals</h2>
                         <MineralTags tags={locality.minerals.map((mineral) => { return { slug: mineral.slug, name: mineral.name, image: mineral.photos.length > 0 && mineral.photos[0].photo.image ? mineral.photos[0].photo.image : undefined, imageBlurhash:  mineral.photos.length > 0 && mineral.photos[0].photo.imageBlurhash ? mineral.photos[0].photo.imageBlurhash : undefined} as MineralListItem })} />
                     </div> : null}
+                <RelatedArticles title="Related Articles" articles={articles} />
+                {locality.references && (
+                    <div className="space-y-2">
+                        <h2 className="font-semibold text-3xl sm:text-4xl mb-4">References</h2>
+                        <MDX source={locality.references} variant="inline" />
+                    </div>
+                )}
             </div>
         </main>
     );

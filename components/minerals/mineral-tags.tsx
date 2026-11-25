@@ -3,12 +3,13 @@ import { Chip } from "@heroui/react";
 import Link from "next/link";
 import BlurImage from "../blur-image";
 
-export default function MineralTags({ tags }: { tags: MineralListItem[] }) {
+// basePath lets the same chips link to other page types, e.g. "/localities"
+export default function MineralTags({ tags, basePath = "/minerals" }: { tags: MineralListItem[], basePath?: string }) {
     return (
         <div className="flex flex-row flex-wrap gap-2">
             {(tags?.map((obj: MineralListItem, index) => {
                 return (
-                    <Link href={`/minerals/${obj.slug}`} key={index}>
+                    <Link href={`${basePath}/${obj.slug}`} key={index} title={obj.title}>
                         <Chip className="min-h-[28px]"
                             size="lg"
                             key={index}

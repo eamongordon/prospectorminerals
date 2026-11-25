@@ -101,8 +101,11 @@ const mineralFullSelectObj = {
   streak: true,
   lusters: true,
   description: true,
+  identification: true,
+  formation: true,
   uses: true,
   localities_description: true,
+  references: true,
   associates: {
     select: {
       name: true,
@@ -250,6 +253,7 @@ const localityDisplaySelectObj = {
 const localityFullSelectObj = {
   ...localityDisplaySelectObj,
   description: true,
+  references: true,
   photos: photoSelectObjectWithLocality,
   minerals: { select: mineralDisplaySelectObj }
 }
@@ -490,3 +494,87 @@ export async function fetchPhotos<T extends string>({ filterObj, cursor, limit, 
     next: results.length === limit ? results[results.length - 1].number : undefined
   } as FetchPhotosReturn<T>
 };
+
+// Internal linking: these power the "Found At", "Related Articles" and
+// "Minerals in this Class" blocks so new pages get links automatically.
+
+const postLinkSelect = {
+  title: true,
+  slug: true,
+  description: true,
+  image: true,
+  imageBlurhash: true,
+  publishedAt: true,
+  createdAt: true,
+} satisfies Prisma.PostSelect;
+
+const CLASS_ARTICLE_SUFFIX = "-mineral-classes";
+
+// "Silicate" and "Silicates" should resolve to the same class
+const getClassStem = (mineralClass: string) => mineralClass.trim().replace(/s$/i, "");
+
+export async function fetchMineralRelated({ slug, name, mineralClass }: { slug: string, name: string, mineralClass?: string | null }) {
+  const [localities, classArticle, articles] = await Promise.all([
+    prisma.locality.findMany({
+      where: { minerals: { some: { slug } } },
+      select: { name: true, slug: true, photos: { take: 1, select: { image: true, imageBlurhash: true }, orderBy: { number: "asc" } } },
+      orderBy: { name: "asc" },
+    }),
+    mineralClass
+      ? prisma.post.findFirst({
+        where: {
+          published: true,
+          slug: { endsWith: CLASS_ARTICLE_SUFFIX },
+          title: { startsWith: getClassStem(mineralClass), mode: "insensitive" },
+        },
+        select: postLinkSelect,
+      })
+      : null,
+    // articles that link to this mineral's page, or are titled after it
+    prisma.post.findMany({
+      where: {
+        published: true,
+        OR: [
+          { content: { contains: `](/minerals/${slug})` } },
+          { title: { startsWith: name, mode: "insensitive" } },
+        ],
+      },
+      select: postLinkSelect,
+      orderBy: { publishedAt: "desc" },
+    }),
+  ]);
+  return {
+    localities,
+    articles: [
+      ...(classArticle ? [classArticle] : []),
+      ...articles.filter((article) => article.slug !== classArticle?.slug),
+    ],
+  };
+}
+
+// articles that link to this locality's page
+export async function fetchLocalityArticles(slug: string) {
+  return await prisma.post.findMany({
+    where: {
+      published: true,
+      content: { contains: `](/localities/${slug})` },
+    },
+    select: postLinkSelect,
+    orderBy: { publishedAt: "desc" },
+  });
+}
+
+// minerals belonging to the class a "<Class> - Mineral Classes" article covers
+export async function fetchClassArticleMinerals({ slug, title }: { slug: string, title?: string | null }) {
+  if (!slug.endsWith(CLASS_ARTICLE_SUFFIX) || !title) {
+    return [];
+  }
+  const results = await prisma.mineral.findMany({
+    where: {
+      mineral_class: { startsWith: getClassStem(title.split(" - ")[0]), mode: "insensitive" },
+    },
+    select: mineralDisplaySelectObj,
+    orderBy: { name: "asc" },
+  });
+  return results as unknown as MineralDisplayFieldset[];
+}

@@ -2,7 +2,8 @@ import Gallery from "@/components/minerals/mineral-gallery";
 import MDX from "@/components/mdx";
 import MineralTags from "@/components/minerals/mineral-tags";
 import PropertyTable from "@/components/property-table";
-import { fetchMinerals } from "@/lib/fetchers";
+import RelatedArticles from "@/components/articles/related-articles";
+import { fetchMineralRelated, fetchMinerals } from "@/lib/fetchers";
 import { MineralListItem } from "@/types/types";
 import { notFound } from "next/navigation";
 import type { Metadata, ResolvingMetadata } from 'next'
@@ -56,7 +57,14 @@ export default async function Page(props: { params: Promise<{ slug: string }> })
     } else {
         mineral = mineralResult.results[0];
     }
+    const related = await fetchMineralRelated({ slug: mineral.slug, name: mineral.name, mineralClass: mineral.mineral_class });
     let descriptionFields = [];
+    if (mineral.identification) {
+        descriptionFields.push({ property: "Identification", value: mineral.identification });
+    }
+    if (mineral.formation) {
+        descriptionFields.push({ property: "Formation", value: mineral.formation });
+    }
     if (mineral.uses) {
         descriptionFields.push({ property: "Uses", value: mineral.uses });
     }
@@ -106,6 +114,27 @@ export default async function Page(props: { params: Promise<{ slug: string }> })
                             <h2 className="font-semibold text-3xl sm:text-4xl mb-4">Associates</h2>
                             <MineralTags tags={mineralAssociatesArray} />
                         </div> : null}
+                    {related.localities.length > 0 ?
+                        <div className="space-y-2 my-6">
+                            <h2 className="font-semibold text-3xl sm:text-4xl mb-4">Found At</h2>
+                            <MineralTags basePath="/localities" tags={related.localities.map((locality) => {
+                                return {
+                                    // chips show the short name; the full name stays available on hover
+                                    name: locality.name.split(",")[0],
+                                    title: locality.name,
+                                    slug: locality.slug,
+                                    image: locality.photos[0]?.image ?? undefined,
+                                    imageBlurhash: locality.photos[0]?.imageBlurhash ?? undefined
+                                } as MineralListItem
+                            })} />
+                        </div> : null}
+                    <RelatedArticles title="Related Articles" articles={related.articles} />
+                    {mineral.references && (
+                        <div className="space-y-2 my-6">
+                            <h2 className="font-semibold text-3xl sm:text-4xl mb-4">References</h2>
+                            <MDX source={mineral.references} variant="inline" />
+                        </div>
+                    )}
                 </div>
                 <div className="w-full my-4 sm:my-0 sm:w-[40%] sm:min-w-80">
                     <PropertyTable data={tableData} />

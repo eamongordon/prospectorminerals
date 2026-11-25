@@ -46,6 +46,7 @@ export type LocalitiesQueryParams = {
 
 export type MineralListItem = {
     name: string,
+    title?: string,
     image?: string,
     slug?: string,
     imageBlurhash?: string
