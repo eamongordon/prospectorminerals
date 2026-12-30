@@ -5,9 +5,15 @@ import { Work_Sans } from 'next/font/google'
 const workSans = Work_Sans({ subsets: ['latin'] });
 export const workSansClassName = workSans.className;
 
+// SITE_URL is the canonical origin (e.g. https://www.prospectorminerals.com);
+// without it, fall back to the domain the host platform assigned.
 export const baseUrl: string = process.env.NODE_ENV === "production"
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  ? (process.env.SITE_URL?.replace(/\/$/, "")
+    ?? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.RAILWAY_PUBLIC_DOMAIN}`)
   : `http://localhost:${process.env.PORT ?? 3000}`;
+
+/** Uploaded images are stored as site-relative paths; this makes them absolute for metadata and third parties. */
+export const absoluteUrl = (url: string) => url.startsWith("/") ? `${baseUrl}${url}` : url;
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));

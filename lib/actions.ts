@@ -2,9 +2,9 @@
 
 import { getSession } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import { getBlurDataURL } from "@/lib/utils";
+import { deleteMedia, isMediaUrl, putMedia } from "@/lib/storage";
+import { baseUrl, getBlurDataURL } from "@/lib/utils";
 import { Post, Prisma } from '@prisma/client';
-import { del, put } from "@vercel/blob";
 import { hash } from "bcrypt";
 import { customAlphabet } from "nanoid";
 import { updateTag } from "next/cache";
@@ -35,23 +35,14 @@ export const editUser = async (
     if (key === 'password') {
       value = await hash(value, 10);
     } else if (key === "image" || key === "avatar") {
-      if (!process.env.BLOB_READ_WRITE_TOKEN) {
-        return {
-          error:
-            "Missing BLOB_READ_WRITE_TOKEN token. Note: Vercel Blob is currently in beta – please fill out this form for access: https://tally.so/r/nPDMNd",
-        };
-      }
-      if (session.user.image && new URL(session.user.image).hostname === process.env.BLOB_HOSTNAME) {
-        await del(session.user.image);
+      if (isMediaUrl(session.user.image)) {
+        await deleteMedia(session.user.image);
       }
       if (formData) {
         const file = formData.get(key) as File;
         const filename = `${nanoid()}.${file.type.split("/")[1]}`;
 
-        const { url } = await put(filename, file, {
-          access: "public",
-        });
-        value = url;
+        value = await putMedia(filename, file);
       } else {
         value = null;
       }
@@ -97,10 +88,8 @@ export const createPhotoBulk = async (
       const imageBlob = await fetchRes.blob();
       const filename = `${obj.id}.${obj.fileExtension.split("/")[1]}`;
 
-      const { url } = await put(filename, imageBlob, {
-        access: "public",
-      });
-      const blurhash = await getBlurDataURL(url);
+      const url = await putMedia(filename, imageBlob);
+      const blurhash = await getBlurDataURL(`${baseUrl}${url}`);
       obj.fileExtension = undefined;
       if (obj.specimen_height) {
         obj.specimen_height = new Prisma.Decimal(obj.specimen_height)
@@ -357,8 +346,8 @@ export const deleteUser = async () => {
     if (!session?.user.id) {
       throw new Error("Not authenticated");
     } else {
-      if (session.user.image && new URL(session.user.image).hostname === process.env.BLOB_HOSTNAME) {
-        await del(session.user.image);
+      if (isMediaUrl(session.user.image)) {
+        await deleteMedia(session.user.image);
       }
       const response = await prisma.user.delete({
         where: {
@@ -502,11 +491,9 @@ export const updatePostMetadata = async (
       const file = formData.get("image") as File;
       const filename = `${nanoid()}.${file.type.split("/")[1]}`;
 
-      const { url } = await put(filename, file, {
-        access: "public",
-      });
+      const url = await putMedia(filename, file);
 
-      const blurhash = await getBlurDataURL(url);
+      const blurhash = await getBlurDataURL(`${baseUrl}${url}`);
 
       response = await prisma.post.update({
         where: {

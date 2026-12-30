@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { workSansClassName } from '@/lib/utils';
 import './globals.css';
 import { Providers } from './providers';
-import { Analytics } from "@vercel/analytics/react";
 import Script from 'next/script'
 import { baseUrl } from '@/lib/utils';
 
@@ -34,7 +33,6 @@ export default function RootLayout({
           data-site-id="8d1abeb0-46c9-4145-bcd5-e1b1e7efbee8"
           strategy="afterInteractive"
         />
-        <Analytics />
       </body>
     </html>
   )

@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import BlurImage from "@/components/blur-image";
 import MDX from "@/components/mdx";
 import type { Metadata, ResolvingMetadata } from 'next'
-import { baseUrl, placeholderBlurhash, toArticleDateString } from "@/lib/utils";
+import { absoluteUrl, baseUrl, placeholderBlurhash, toArticleDateString } from "@/lib/utils";
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -56,7 +56,7 @@ export default async function SitePostPage(
     "@type": "Article",
     headline: data.title,
     description: data.description,
-    image: data.image ? [data.image] : undefined,
+    image: data.image ? [absoluteUrl(data.image)] : undefined,
     datePublished: published,
     dateModified: data.revisedAt ? new Date(data.revisedAt).toISOString() : published,
     mainEntityOfPage: `${baseUrl}/articles/${data.slug}`,

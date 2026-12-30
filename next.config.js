@@ -2,13 +2,19 @@
 const nextConfig = {
     images: {
         remotePatterns: [
-            { hostname: process.env.BLOB_HOSTNAME },
             { hostname: "lh3.googleusercontent.com", pathname: '/a/**' },
         ],
         qualities: [25, 50, 75]
     },
     async redirects() {
         return [
+            // the bare domain always lands on www
+            {
+                source: '/:path*',
+                has: [{ type: 'host', value: 'prospectorminerals.com' }],
+                destination: 'https://www.prospectorminerals.com/:path*',
+                permanent: true,
+            },
             {
                 source: '/post/:path*',
                 destination: '/articles/:path*',
