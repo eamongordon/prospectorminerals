@@ -278,7 +278,7 @@ export default function Search({ isHero }: { isHero?: boolean }) {
                                                 quality={25}
                                                 width={100}
                                                 height={100}
-                                                className="rounded-lg object-cover aspect-[3/2] shrink-0"
+                                                className="rounded-lg object-cover aspect-3/2 shrink-0"
                                             />
                                             <div className="flex flex-col justify-center">
                                                 <div className="justify-center items-center">

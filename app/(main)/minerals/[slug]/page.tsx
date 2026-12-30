@@ -95,7 +95,7 @@ export default async function Page(props: { params: Promise<{ slug: string }> })
         } as MineralListItem
     })
     return (
-        <main className="px-6 max-w-screen-xl mx-auto">
+        <main className="px-6 max-w-(--breakpoint-xl) mx-auto">
             <h1 className='font-semibold text-4xl sm:text-6xl py-4'>{mineral.name}</h1>
             {mineral.photos && <Gallery data={mineral.photos.map((obj) => { return { id: obj.photo.id, title: obj.photo.name ? obj.photo.name : undefined, caption: obj.photo.locality ? obj.photo.locality.name : obj.photo.locality_fallback || undefined, image: obj.photo.image ? obj.photo.image : undefined } })}/> }
             <div className="flex w-full flex-col sm:flex-row my-5 sm:my-10">

@@ -55,7 +55,7 @@ export default function Modal({
         initial: { y: '-100vh' }, // Start above the screen
         animate: { y: 0 }, // Slide to original position
         exit: { y: '-100vh' }, // Slide out to above the screen
-        transition: { ease: "easeInOut" }, // Adjusted for smoother transition
+        transition: { ease: "easeInOut" as const }, // Adjusted for smoother transition
       } : {
         initial: { scale: 0.95 },
         animate: { scale: 1 },
@@ -65,12 +65,12 @@ export default function Modal({
   const wrapperClasses =
     modalType === "search"
       ? "flex w-full h-[96px] bg-white dark:bg-black items-center justify-center"
-      : "sm:mx-auto w-full sm:max-w-md overflow-auto max-h-[calc(100%_-_7.5rem)] rounded-xl";
+      : "sm:mx-auto w-full sm:max-w-md overflow-auto max-h-[calc(100%-7.5rem)] rounded-xl";
 
   const backdropClasses =
     modalType === "search"
-      ? "fixed inset-0 z-40 bg-gray-100 bg-opacity-10 backdrop-blur"
-      : "fixed inset-0 z-40 bg-black bg-opacity-50 bg-gradient-to-t from-zinc-900 to-zinc-900/10 backdrop-blur-[3px]";
+      ? "fixed inset-0 z-40 bg-gray-100/10 backdrop-blur-sm"
+      : "fixed inset-0 z-40 bg-black/50 bg-linear-to-t from-zinc-900 to-zinc-900/10 backdrop-blur-[3px]";
 
   return (
     <AnimatePresence>

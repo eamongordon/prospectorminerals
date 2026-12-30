@@ -92,16 +92,16 @@ export default function Uploader({
       <label
         htmlFor={`${name}-upload`}
         className={cn(
-          "group relative flex cursor-pointer flex-col items-center justify-center border border-gray-300 bg-white dark:bg-stone-800 shadow-sm transition-all hover:bg-gray-50",
+          "group relative flex cursor-pointer flex-col items-center justify-center border border-gray-300 bg-white dark:bg-stone-800 shadow-xs transition-all hover:bg-gray-50",
           aspectRatio,
           {
-            "max-w-screen-md rounded-md": aspectRatio === "aspect-video",
+            "max-w-(--breakpoint-md) rounded-md": aspectRatio === "aspect-video",
             "rounded-full w-[160px] mt-0": aspectRatio === "aspect-square",
           },
         )}
       >
         <div
-          className={cn("absolute z-[5] h-full w-full", { "rounded-full": aspectRatio === "aspect-square", "rounded-md": aspectRatio === "aspect-video" })}
+          className={cn("absolute z-5 h-full w-full", { "rounded-full": aspectRatio === "aspect-square", "rounded-md": aspectRatio === "aspect-video" })}
           onDragOver={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -129,7 +129,7 @@ export default function Uploader({
         />
         <div
           className={`${dragActive ? "border-2 border-black" : ""
-            } absolute z-[3] flex h-full w-full flex-col items-center justify-center ${aspectRatio === "aspect-square" ? "rounded-full" : "rounded-md"} px-10 transition-all ${data[name]
+            } absolute z-3 flex h-full w-full flex-col items-center justify-center ${aspectRatio === "aspect-square" ? "rounded-full" : "rounded-md"} px-10 transition-all ${data[name]
               ? "bg-white/80 dark:bg-stone-800/80  opacity-0 hover:opacity-100 hover:backdrop-blur-md"
               : "bg-white dark:bg-stone-800 opacity-100 hover:bg-gray-50"
             }`}
@@ -167,14 +167,14 @@ export default function Uploader({
         {data[name] && aspectRatio === "aspect-square" && (
           <button
             type="button"
-            className="absolute z-10 top-1 right-1 p-[10px] bg-neutral-200 hover:bg-neutral-300 dark:bg-neutral-600 dark:hover:bg-neutral-700 rounded-full shadow-sm"
+            className="absolute z-10 top-1 right-1 p-[10px] bg-neutral-200 hover:bg-neutral-300 dark:bg-neutral-600 dark:hover:bg-neutral-700 rounded-full shadow-xs"
             onClick={removeImage}
           >
             <X size={20} />
           </button>
         )}
       </label>
-      <div className={cn("mt-1 flex shadow-sm", { "rounded-full": aspectRatio === "aspect-square", "rounded-md": aspectRatio === "aspect-video" })}>
+      <div className={cn("mt-1 flex shadow-xs", { "rounded-full": aspectRatio === "aspect-square", "rounded-md": aspectRatio === "aspect-video" })}>
         <input
           id={`${name}-upload`}
           ref={inputRef}

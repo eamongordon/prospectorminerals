@@ -49,7 +49,7 @@ export default async function Page(props: Props) {
     }
     return (
         <main>
-            <div className='flex-col space-y-5 max-w-screen-md mx-auto py-5'>
+            <div className='flex-col space-y-5 max-w-(--breakpoint-md) mx-auto py-5'>
                 <div className='mx-auto px-8'>
                     <PhotoSlugImage
                         src={photo.image || undefined}

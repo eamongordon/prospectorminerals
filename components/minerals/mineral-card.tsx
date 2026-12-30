@@ -11,7 +11,7 @@ export default function MineralCard({ name, slug, image, blurDataURL }: { name: 
                     height={300}
                     quality={50}
                     alt={name || "Photo"}
-                    className="object-cover w-full h-full scale-125 -translate-y-6 aspect-[5/4]"
+                    className="object-cover w-full h-full scale-125 -translate-y-6 aspect-5/4"
                     src={image ? image : "/Amazonite-106_horiz.jpeg"}
                     blurDataURL={blurDataURL}
                 />

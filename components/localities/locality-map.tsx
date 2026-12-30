@@ -21,7 +21,7 @@ export default function LocalityMap({ localities, center, zoom }: { localities: 
 
     return (
         <MapContainer
-            className='w-full aspect-[5/3] h-[calc(75svh-64px)] sm:h-full z-0 py-0'
+            className='w-full aspect-5/3 h-[calc(75svh-64px)] sm:h-full z-0 py-0'
             center={center} zoom={zoom} scrollWheelZoom={false}>
             <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -39,7 +39,7 @@ export default function LocalityMap({ localities, center, zoom }: { localities: 
                                             height={300}
                                             quality={50}
                                             alt={locality.name || "Photo"}
-                                            className="object-cover w-full h-full scale-125 -translate-y-6 aspect-[5/4]"
+                                            className="object-cover w-full h-full scale-125 -translate-y-6 aspect-5/4"
                                             src={locality.photos.length > 0 && locality.photos[0].image ? locality.photos[0].image : "/Amazonite-106_horiz.jpeg"}
                                             blurDataURL={locality.photos.length > 0 && locality.photos[0].imageBlurhash ? locality.photos[0].imageBlurhash : undefined}
                                         />

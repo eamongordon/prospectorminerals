@@ -32,7 +32,7 @@ const Page = async (
     return (
         <main>
             <div className="flex justify-center items-center">
-                <section className='flex-col justify-center items-center py-4 px-6 w-full max-w-screen-xl'>
+                <section className='flex-col justify-center items-center py-4 px-6 w-full max-w-(--breakpoint-xl)'>
                     <PhotosLayout
                         infiniteScrollElem={
                             <InfiniteScrollPhotos

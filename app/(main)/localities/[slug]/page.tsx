@@ -84,13 +84,13 @@ export default async function Page(props: { params: Promise<{ slug: string }> })
     }
     return (
         <main>
-            <div className='px-6 max-w-screen-xl mx-auto py-1 sm:py-3'>
+            <div className='px-6 max-w-(--breakpoint-xl) mx-auto py-1 sm:py-3'>
                 <h1 className='font-semibold text-4xl sm:text-6xl py-4'>{locality.name}</h1>
             </div>
             <Suspense fallback={<Skeleton className='h-[400px] w-full' />}>
                 <LocalityMapWrapper localities={[locality]} center={[locality.latitude as unknown as number, locality.longitude as unknown as number]} zoom={6} />
             </Suspense>
-            <div className='px-6 max-w-screen-xl mx-auto space-y-6 my-6 sm:space-y-10 sm:my-10'>
+            <div className='px-6 max-w-(--breakpoint-xl) mx-auto space-y-6 my-6 sm:space-y-10 sm:my-10'>
                 {locality.description && <MDX source={locality.description} variant="inline" />}
                 <div className='flex flex-col md:flex-row gap-4 md:gap-8'>
                     <div className='w-full md:w-2/3'>

@@ -92,7 +92,7 @@ export default function HeaderComp({
                         className="mr-4 hidden sm:block lg:hidden xl:hidden"
                     />
                     <Button
-                        onPress={() => { setIsMenuOpen(false); modal?.show(<section className="max-w-screen-xl px-8 w-full"><SearchComp /></section>, "search"); }}
+                        onPress={() => { setIsMenuOpen(false); modal?.show(<section className="max-w-(--breakpoint-xl) px-8 w-full"><SearchComp /></section>, "search"); }}
                         isIconOnly color="default" variant="faded" aria-label="Search">
                         <Search />
                     </Button>

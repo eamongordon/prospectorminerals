@@ -7,7 +7,7 @@ import {
     TableColumn,
     TableRow,
     TableCell
-} from "@heroui/table";
+} from "@heroui/react";
 
 type TableData = {
     property: string;
@@ -25,7 +25,7 @@ export default function PropertyTable({ data }: { data: TableData[] }) {
                 {data.map((row, index) => (
                     <TableRow key={index}>
                         <TableCell>{row.property}</TableCell>
-                        <TableCell className="[overflow-wrap:anywhere]">{row.value}</TableCell>
+                        <TableCell className="wrap-anywhere">{row.value}</TableCell>
                     </TableRow>
                 ))}
             </TableBody>

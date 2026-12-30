@@ -81,7 +81,7 @@ export default async function SitePostPage(
             {data.description}
           </p>
         </div>
-        <div className="relative m-auto mb-10 h-80 w-full max-w-screen-lg overflow-hidden md:h-150 md:w-5/6 md:rounded-2xl lg:w-2/3">
+        <div className="relative m-auto mb-10 h-80 w-full max-w-(--breakpoint-lg) overflow-hidden md:h-150 md:w-5/6 md:rounded-2xl lg:w-2/3">
           <BlurImage
             alt={data.title ?? "Article Image"}
             width={1200}

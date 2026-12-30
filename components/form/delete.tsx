@@ -6,7 +6,7 @@ import va from "@vercel/analytics";
 import { signOut } from "next-auth/react";
 import { useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { addToast } from "@heroui/toast";
+import { addToast } from "@heroui/react";
 
 interface DeleteFormProps {
     type: "account" | "post";

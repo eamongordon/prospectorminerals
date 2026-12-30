@@ -14,18 +14,18 @@ export const metadata: Metadata = {
 
 const Page = async () => {
     return (
-        <div className='flex flex-col max-w-screen-xl mx-auto'>
+        <div className='flex flex-col max-w-(--breakpoint-xl) mx-auto'>
             <section className='py-12'>
                 <h1 className="text-center font-semibold text-3xl sm:text-4xl">Site Policy</h1>
             </section>
             <div className='flex flex-row'>
-                <main className="w-full sm:w-3/4 sm:flex-grow pr-8 pl-8 lg:pl-12 pb-8">
-                    <section className='flex-col justify-center items-center pb-4 w-full max-w-screen-xl'>
+                <main className="w-full sm:w-3/4 sm:grow pr-8 pl-8 lg:pl-12 pb-8">
+                    <section className='flex-col justify-center items-center pb-4 w-full max-w-(--breakpoint-xl)'>
                         <div>
                             <p>Thank you for reviewing our site policy. We seek to provide an understandable and transparent site policy and if there are any clarifications or inquries necessary, please <Link className="font-medium text-cyan-500" href="#contact">contact us</Link>.</p>
                         </div>
                     </section>
-                    <section className='flex-col space-y-10 justify-center items-center py-4 w-full max-w-screen-xl'>
+                    <section className='flex-col space-y-10 justify-center items-center py-4 w-full max-w-(--breakpoint-xl)'>
                         <div className="flex-col space-y-3">
                             <h2 className="text-3xl font-medium scroll-mt-16" id="copyright">Copyright Policy</h2>
                             <p>No portion of this site can be reproduced, distributed, replicated, modified or used as a source of derivative works without the written permission of the owner. To receive permission for the use of website content and images, please <Link className="font-medium text-cyan-500" href="#contact">contact us</Link>. After contacting us, we may allow the use of Images from this site for educational, non-commercial purposes only, provided appropriate credit and a link to this website is given when applicable. Preferably, our website name should be contained as a watermark (contact us for examples). The Prospector Minerals logo may be used solely and only for promoting this website.</p>
