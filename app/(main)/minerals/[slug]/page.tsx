@@ -8,17 +8,25 @@ import { MineralListItem } from "@/types/types";
 import { notFound } from "next/navigation";
 import type { Metadata, ResolvingMetadata } from 'next'
 import prisma from '@/lib/prisma';
+import { cacheLife, cacheTag } from 'next/cache';
 
 type Props = {
     params: Promise<{ slug: string }>
 }
 
-export async function generateMetadata(props: Props, parent: ResolvingMetadata): Promise<Metadata> {
-    const params = await props.params;
+// Every mineral is prerendered at build time; ones added later are rendered on their first visit.
+export async function generateStaticParams() {
+    const minerals = await prisma.mineral.findMany({ select: { slug: true } });
+    return minerals.map(({ slug }) => ({ slug }));
+}
 
-    const result = await prisma.mineral.findUnique({
+async function getMineralMetadata(slug: string) {
+    "use cache";
+    cacheLife("content");
+    cacheTag("minerals", "photos");
+    return prisma.mineral.findUnique({
         where: {
-            slug: params.slug
+            slug
         },
         select: {
             name: true,
@@ -34,6 +42,11 @@ export async function generateMetadata(props: Props, parent: ResolvingMetadata):
             }
         }
     });
+}
+
+export async function generateMetadata(props: Props, parent: ResolvingMetadata): Promise<Metadata> {
+    const params = await props.params;
+    const result = await getMineralMetadata(params.slug);
 
     const parentData = await parent;
     const previousImages = parentData.openGraph?.images || [];
@@ -49,8 +62,16 @@ export async function generateMetadata(props: Props, parent: ResolvingMetadata):
 }
 
 export default async function Page(props: { params: Promise<{ slug: string }> }) {
-    const params = await props.params;
-    const mineralResult = await fetchMinerals({ filterObj: { slug: params.slug }, cursor: undefined, limit: 1, fieldset: 'full' });
+    const { slug } = await props.params;
+    return <MineralPage slug={slug} />;
+}
+
+async function MineralPage({ slug }: { slug: string }) {
+    "use cache";
+    cacheLife("content");
+    cacheTag("minerals", "localities", "photos", "posts");
+
+    const mineralResult = await fetchMinerals({ filterObj: { slug }, cursor: undefined, limit: 1, fieldset: 'full' });
     let mineral;
     if (mineralResult.results.length === 0) {
         return notFound();

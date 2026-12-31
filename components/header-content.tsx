@@ -1,6 +1,6 @@
 "use client"
 
-import { Button, Divider, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger, Navbar, NavbarBrand, NavbarContent, NavbarItem, NavbarMenu, NavbarMenuItem, NavbarMenuToggle, Link as UILink } from "@heroui/react";
+import { Button, Divider, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger, Navbar, NavbarBrand, NavbarContent, NavbarItem, NavbarMenu, NavbarMenuItem, NavbarMenuToggle, Skeleton, Link as UILink } from "@heroui/react";
 import { signOut } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from 'next/navigation';
@@ -13,13 +13,17 @@ import LoginForm from "./registration/login-form";
 import { Search } from "lucide-react";
 
 export default function HeaderComp({
-    userData
+    userData,
+    pending
 }: {
     userData?: {
         name?: string,
         image?: string
         email?: string
-    }
+    },
+    // true while the session is still being read: the login button is rendered inside a skeleton,
+    // so the placeholder is always exactly the button's size
+    pending?: boolean
 }) {
     const { name, image, email } = userData || {};
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -96,7 +100,11 @@ export default function HeaderComp({
                         isIconOnly color="default" variant="faded" aria-label="Search">
                         <Search />
                     </Button>
-                    {loggedIn ? (
+                    {pending ? (
+                        <Skeleton className="hidden sm:flex rounded-medium">
+                            <Button color="default" variant="flat" isDisabled>Log In</Button>
+                        </Skeleton>
+                    ) : loggedIn ? (
                         <Dropdown placement="bottom-end" shouldBlockScroll={false}>
                             <DropdownTrigger>
                                 <CustomAvatar
@@ -163,7 +171,11 @@ export default function HeaderComp({
                     </NavbarMenuItem>
                     <Divider className="my-4" />
                     <div className="flex flex-col">
-                        {loggedIn ? (
+                        {pending ? (
+                            <Skeleton className="rounded-medium">
+                                <Button color="default" variant="flat" className="px-4 w-full" isDisabled>Log In</Button>
+                            </Skeleton>
+                        ) : loggedIn ? (
                             <Dropdown placement="bottom-start">
                                 <DropdownTrigger>
                                     <NavbarContent className="flex items-center">

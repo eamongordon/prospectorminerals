@@ -1,5 +1,17 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+    cacheComponents: true,
+    // Off so a URL that doesn't exist still answers with a real 404; with it on, the
+    // shared page shell is sent first and the status is already 200 by then.
+    partialPrefetching: false,
+    experimental: {
+        // caps the build's worker processes, which each open their own database connections
+        cpus: 4,
+    },
+    cacheLife: {
+        // database content: served from cache, refreshed in the background every 15 minutes
+        content: { stale: 300, revalidate: 900, expire: 86400 },
+    },
     images: {
         remotePatterns: [
             { hostname: "lh3.googleusercontent.com", pathname: '/a/**' },

@@ -11,18 +11,26 @@ import { Suspense } from 'react';
 import { MineralListItem } from '@/types/types';
 import type { Metadata, ResolvingMetadata } from 'next'
 import prisma from '@/lib/prisma';
+import { cacheLife, cacheTag } from 'next/cache';
 import { convertLocalityDataToComponentType } from '@/types/prisma';
 
 type Props = {
     params: Promise<{ slug: string }>
 }
 
-export async function generateMetadata(props: Props, parent: ResolvingMetadata): Promise<Metadata> {
-    const params = await props.params;
+// Every locality is prerendered at build time; ones added later are rendered on their first visit.
+export async function generateStaticParams() {
+    const localities = await prisma.locality.findMany({ select: { slug: true } });
+    return localities.map(({ slug }) => ({ slug }));
+}
 
-    const result = await prisma.locality.findUnique({
+async function getLocalityMetadata(slug: string) {
+    "use cache";
+    cacheLife("content");
+    cacheTag("localities", "photos");
+    return prisma.locality.findUnique({
         where: {
-            slug: params.slug
+            slug
         },
         select: {
             name: true,
@@ -34,6 +42,11 @@ export async function generateMetadata(props: Props, parent: ResolvingMetadata):
             }
         }
     });
+}
+
+export async function generateMetadata(props: Props, parent: ResolvingMetadata): Promise<Metadata> {
+    const params = await props.params;
+    const result = await getLocalityMetadata(params.slug);
 
     const parentData = await parent;
     const previousImages = parentData.openGraph?.images || [];
@@ -64,14 +77,22 @@ const galleryData = [
 ];
 
 export default async function Page(props: { params: Promise<{ slug: string }> }) {
-    const params = await props.params;
-    const localityResult = await fetchLocalities({ filterObj: { slug: params.slug }, cursor: undefined, limit: 1, fieldset: 'full' });
+    const { slug } = await props.params;
+    return <LocalityPage slug={slug} />;
+}
+
+async function LocalityPage({ slug }: { slug: string }) {
+    "use cache";
+    cacheLife("content");
+    cacheTag("localities", "minerals", "photos", "posts");
+
+    const localityResult = await fetchLocalities({ filterObj: { slug }, cursor: undefined, limit: 1, fieldset: 'full' });
     if (localityResult.results.length === 0) {
         return notFound();
     }
     const convertedLocalityResult = convertLocalityDataToComponentType(localityResult.results);
     const locality = convertedLocalityResult[0];
-    const articles = await fetchLocalityArticles(params.slug);
+    const articles = await fetchLocalityArticles(slug);
     let tableData = [];
     if (locality.longitude) {
         tableData.push({ property: "Longitude", value: locality.longitude.toString() });

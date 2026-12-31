@@ -3,6 +3,8 @@ import ArticlesLayout from "@/components/articles/articles-layout";
 import SortDropdown from '@/components/sort-dropdown';
 import { fetchPosts } from '@/lib/fetchers';
 import type { Metadata } from 'next'
+import { cacheLife, cacheTag } from 'next/cache';
+import { Suspense } from 'react';
 
 export const metadata: Metadata = {
     title: 'Articles',
@@ -22,7 +24,7 @@ const selectOptions = [
     { label: "Z - A", value: "title,desc" },
 ]
 
-const Page = async (
+const Results = async (
     props: {
         searchParams: Promise<{ [key: string]: string | string[] | undefined }>
     }
@@ -34,6 +36,15 @@ const Page = async (
         typeof searchParams.property === 'string' ? searchParams.property : undefined
     const order =
         typeof searchParams.order === 'string' ? searchParams.order : undefined
+    return <ArticlesList title={title} property={property} order={order} />;
+};
+
+// Cached per combination of search and sort order.
+async function ArticlesList({ title, property, order }: { title?: string, property?: string, order?: string }) {
+    'use cache';
+    cacheLife('content');
+    cacheTag('posts');
+
     const filterObj = { title: title };
     const photosQuery = await fetchPosts({ filterObj: filterObj, cursor: undefined, limit: 10, ...(property && order ? { sortObj: { property: property, order: order } } : {}) });
     const serializedKey = JSON.stringify({ filterObj, property, order });
@@ -60,4 +71,11 @@ const Page = async (
     )
 }
 
-export default Page;
+// The page shell is static; the results depend on the query string, so they stream in.
+export default function Page(props: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
+    return (
+        <Suspense fallback={<main className="min-h-screen" />}>
+            <Results searchParams={props.searchParams} />
+        </Suspense>
+    );
+}

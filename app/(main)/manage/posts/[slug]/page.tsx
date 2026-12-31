@@ -7,6 +7,9 @@ import { getSession } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { notFound, redirect } from "next/navigation";
 
+// Admin-only editor: it always waits for the request, so there is no static version to build.
+export const instant = false;
+
 export default async function PostPage(props: { params: Promise<{ slug: string }> }) {
   const params = await props.params;
   const session = await getSession();

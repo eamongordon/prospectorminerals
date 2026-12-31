@@ -1,34 +1,29 @@
-import { unstable_cache } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import prisma from "@/lib/prisma";
 import type { ArticlesFilterObj, LocalitiesFilterObj, MineralsFilterObj, PhotosFilterObj, PhotosSortObj } from "@/types/types";
 import { Prisma } from '@prisma/client';
 import type { LocalityDisplayFieldset, LocalityFullFieldset, MineralDisplayFieldset, MineralFullFieldset, PhotoDisplayFieldset, PhotoFullFieldset } from "@/types/prisma";
 
 export async function getPostData(slug: string) {
-  return await unstable_cache(
-    async () => {
-      const data = await prisma.post.findFirst({
-        where: {
-          slug,
-          published: true,
-        }
-      });
+  "use cache";
+  cacheLife("content");
+  cacheTag("posts", `post-${slug}`);
 
-      if (!data) return null;
+  const data = await prisma.post.findFirst({
+    where: {
+      slug,
+      published: true,
+    }
+  });
 
-      const transformedContent = getTransformedContent(data.content!);
+  if (!data) return null;
 
-      return {
-        ...data,
-        transformedContent
-      };
-    },
-    [`post-${slug}`],
-    {
-      revalidate: 900, // 15 minutes
-      tags: [`post-${slug}`],
-    },
-  )();
+  const transformedContent = getTransformedContent(data.content!);
+
+  return {
+    ...data,
+    transformedContent
+  };
 }
 
 const getTransformedContent = (postContents: string): string =>

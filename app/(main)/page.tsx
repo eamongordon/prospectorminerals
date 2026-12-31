@@ -2,6 +2,8 @@ import Hero from '@/components/home/hero';
 import Card from '@/components/home/card';
 import { getSession } from "@/lib/auth";
 import type { Metadata } from 'next'
+import { Suspense } from 'react';
+import { Skeleton } from '@heroui/react';
 
 export const metadata: Metadata = {
   title: {
@@ -10,8 +12,25 @@ export const metadata: Metadata = {
   description: 'Minerals, Localities, Articles, Resources, and More. Prospector Minerals offers mineralogy-related photos, information, resources and articles.',
 }
 
-export default async function Home() {
+function MembersCard({ signedIn }: { signedIn: boolean }) {
+  return (
+    <Card
+      title='Members'
+      description={signedIn ? 'Manage your Account details and preferences.' : 'Join and gain access to all we have to offer. For Free.'}
+      cta={signedIn ? 'Go to Settings' : 'Log In or Sign Up'}
+      image='/AluminoAdamite-Smithsonite_horiz.jpeg'
+      link="/account/settings"
+    />
+  );
+}
+
+// The only part of the home page that depends on who is signed in.
+async function SessionMembersCard() {
   const session = await getSession();
+  return <MembersCard signedIn={!!session} />;
+}
+
+export default function Home() {
   const cardItemList = [
     {
       title: 'Learn',
@@ -53,14 +72,6 @@ export default async function Home() {
       blurDataURL: "data:image/png;base64,/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAoADIDASIAAhEBAxEB/8QAGwAAAwADAQEAAAAAAAAAAAAAAAYHBAUIAwL/xAAmEAACAgICAQMEAwAAAAAAAAABAgADBREEBiESEyIHMUGRFHGh/8QAGQEAAwEBAQAAAAAAAAAAAAAAAQIDBQAE/8QAGxEAAgIDAQAAAAAAAAAAAAAAAAIBEQMhMQT/2gAMAwEAAhEDEQA/AOWEqdz4EzeNjLbSNKYzYHDDkFfEoGI6snxJSGiLZlXpOsf1e24A+gzM5HULlTYrP6l3wnXqFCgqIwW9Zotq0EEm00UxvD8OR+fg7qCdqZqLaWrOiJ0t2vqCIjsqf5In2jF/xbX+OtTlaykrQnwn0V8mEcUqHUeXWpTZEp/AyFK1Loic+YfINQw8xv4vYCqAeuUWTL9OFmnRZ+JmlVwAY24rJ+6o87nPXC7Bu0fOPvXuxIAu3k8lSP5cbpOyoZiheTxm+O9iQj6g4YhrGCyvUdgpenRcfaIvduZRfW+iJ511JsdggT49g7ePzCMdnt+439mEtZKhHSwr9p7DluPzCEYSok96cg6HfqM3XA7DZTr5GEIJDGjeU9wsVde4f3MDJdmfkKQXJhCChrkXzkmJJ3CEIaBZ/9k=",
       link: "/photos"
     },
-    {
-      title: 'Members',
-      description: session ? 'Manage your Account details and preferences.' : 'Join and gain access to all we have to offer. For Free.',
-      cta: session ? 'Go to Settings' : 'Log In or Sign Up',
-      image: '/AluminoAdamite-Smithsonite_horiz.jpeg',
-      blurDataURL: "data:image/png;base64,/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAgADIDASIAAhEBAxEB/8QAGgAAAgMBAQAAAAAAAAAAAAAABQcAAwYECP/EACEQAAEDBQEAAwEAAAAAAAAAAAEAAgMEBQYREjJCcaEi/8QAFgEBAQEAAAAAAAAAAAAAAAAAAgED/8QAGBEAAwEBAAAAAAAAAAAAAAAAAAECERL/2gAMAwEAAhEDEQA/APMEFG6UjQROmssj9fyUcx63tlLdhMG12Nha08hZVYsFpFjshHn8Ukx54+BToZZoms8hUy2mInyEe2FtCSnsMjQTyUHq6J8JOwV6ClsEUkRIaFgMrsbYeiGpzWhVaK/kqIm6l04/aiYjVY9XNi52VvaC+RtY0dBJSmrXRa0UQjvT2jXSDkTY6JMhZz6/VxvyFvXpKV17eR7Kpfd5D8ipwDB1QZJHwQXBZrJ7pHOx2iEu23mQD0VTUXR8o0XKqcCpxnU+VvbvtRBzUHaiYz//2Q==",
-      link: "/account/settings"
-    },
   ];
   return (
     <main>
@@ -73,6 +84,10 @@ export default async function Home() {
             <Card title={obj.title} description={obj.description} cta={obj.cta} image={obj.image} link={obj.link} key={index} />
           ))
         }
+        {/* the placeholder wraps a real card, so it is always exactly a card's size */}
+        <Suspense fallback={<Skeleton className="w-full rounded-large"><div inert><MembersCard signedIn={false} /></div></Skeleton>}>
+          <SessionMembersCard />
+        </Suspense>
       </div>
     </main>
   )

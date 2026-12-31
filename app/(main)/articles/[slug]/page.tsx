@@ -4,11 +4,19 @@ import type { MineralListItem } from "@/types/types";
 import { notFound } from "next/navigation";
 import BlurImage from "@/components/blur-image";
 import MDX from "@/components/mdx";
+import prisma from "@/lib/prisma";
+import { cacheLife, cacheTag } from "next/cache";
 import type { Metadata, ResolvingMetadata } from 'next'
 import { absoluteUrl, baseUrl, placeholderBlurhash, toArticleDateString } from "@/lib/utils";
 
 type Props = {
   params: Promise<{ slug: string }>
+}
+
+// Every published article is prerendered at build time; ones published later are rendered on their first visit.
+export async function generateStaticParams() {
+  const posts = await prisma.post.findMany({ where: { published: true }, select: { slug: true } });
+  return posts.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata(props: Props, parent: ResolvingMetadata): Promise<Metadata> {
@@ -40,7 +48,14 @@ export default async function SitePostPage(
   }
 ) {
   const params = await props.params;
-  const slug = decodeURIComponent(params.slug);
+  return <ArticlePage slug={decodeURIComponent(params.slug)} />;
+}
+
+async function ArticlePage({ slug }: { slug: string }) {
+  "use cache";
+  cacheLife("content");
+  cacheTag("posts", `post-${slug}`, "minerals", "photos");
+
   const data = await getPostData(slug);
 
   if (!data) {

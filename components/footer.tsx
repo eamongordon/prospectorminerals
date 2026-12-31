@@ -1,6 +1,14 @@
 import Link from 'next/link';
 import ThemeSwitch from "./theme-switch";
 import PMLogo from "./pm-logo";
+import { cacheLife } from "next/cache";
+
+// The year is read inside a cache so pages can still be prerendered.
+async function CurrentYear() {
+    "use cache";
+    cacheLife("days");
+    return new Date().getFullYear();
+}
 
 export default function Footer() {
     return (
@@ -136,7 +144,7 @@ export default function Footer() {
                         </div>
                     </div>
                 </div>
-                <p className="text-xs text-gray-500 dark:text-gray-200">&copy; 2019 - {new Date().getFullYear()} Prospector Minerals. All rights reserved.</p>
+                <p className="text-xs text-gray-500 dark:text-gray-200">&copy; 2019 - <CurrentYear /> Prospector Minerals. All rights reserved.</p>
             </div>
         </footer>
     )

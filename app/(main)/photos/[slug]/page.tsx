@@ -5,17 +5,25 @@ import { MineralListItem } from '@/types/types';
 import { notFound } from 'next/navigation';
 import type { Metadata, ResolvingMetadata } from 'next'
 import prisma from '@/lib/prisma';
+import { cacheLife, cacheTag } from 'next/cache';
 
 type Props = {
     params: Promise<{ slug: string }>
 }
 
-export async function generateMetadata(props: Props, parent: ResolvingMetadata): Promise<Metadata> {
-    const params = await props.params;
+// Every photo is prerendered at build time; ones added later are rendered on their first visit.
+export async function generateStaticParams() {
+    const photos = await prisma.photo.findMany({ select: { id: true } });
+    return photos.map(({ id }) => ({ slug: id }));
+}
 
-    const result = await prisma.photo.findUnique({
+async function getPhotoMetadata(id: string) {
+    "use cache";
+    cacheLife("content");
+    cacheTag("photos");
+    return prisma.photo.findUnique({
         where: {
-            id: params.slug
+            id
         },
         select: {
             name: true,
@@ -24,6 +32,11 @@ export async function generateMetadata(props: Props, parent: ResolvingMetadata):
             imageBlurhash: true
         }
     });
+}
+
+export async function generateMetadata(props: Props, parent: ResolvingMetadata): Promise<Metadata> {
+    const params = await props.params;
+    const result = await getPhotoMetadata(params.slug);
 
     const parentData = await parent;
     const previousImages = parentData.openGraph?.images || [];
@@ -39,8 +52,16 @@ export async function generateMetadata(props: Props, parent: ResolvingMetadata):
 }
 
 export default async function Page(props: Props) {
-    const params = await props.params;
-    const photoResult = await fetchPhotos({ filterObj: { id: params.slug }, cursor: undefined, limit: 1, fieldset: 'full' });
+    const { slug } = await props.params;
+    return <PhotoPage id={slug} />;
+}
+
+async function PhotoPage({ id }: { id: string }) {
+    "use cache";
+    cacheLife("content");
+    cacheTag("photos", "minerals", "localities");
+
+    const photoResult = await fetchPhotos({ filterObj: { id }, cursor: undefined, limit: 1, fieldset: 'full' });
     let photo;
     if (photoResult.results.length === 0) {
         return notFound();

@@ -2,8 +2,10 @@ import InfiniteScrollMinerals from '@/components/minerals/infinite-scroll-minera
 import MineralPageLayout from "@/components/minerals/mineral-page-layout";
 import SortDropdown from "@/components/sort-dropdown";
 import { fetchMinerals } from '@/lib/fetchers';
-import type { CrystalSystemsList, LustersList, MineralClassesList, MineralListItem } from '@/types/types';
+import type { CrystalSystemsList, LustersList, MineralClassesList, MineralListItem, MineralsFilterObj } from '@/types/types';
 import type { Metadata } from 'next'
+import { cacheLife, cacheTag } from 'next/cache';
+import { Suspense } from 'react';
 
 export const metadata: Metadata = {
     title: 'Minerals',
@@ -15,7 +17,7 @@ export const metadata: Metadata = {
     }
 }
 
-const Page = async (
+const Results = async (
     props: {
         searchParams: Promise<{ [key: string]: string | string[] | undefined }>
     }
@@ -55,6 +57,17 @@ const Page = async (
         associates: associates, 
         ids: ids
     };
+
+    return <MineralsList filterObj={filterObj} property={property} order={order} />;
+};
+
+type ListFilter = Omit<MineralsFilterObj, 'associates' | 'ids'> & { associates?: any, ids?: any };
+
+// Cached per combination of filters and sort order.
+async function MineralsList({ filterObj, property, order }: { filterObj: ListFilter, property?: string, order?: string }) {
+    'use cache';
+    cacheLife('content');
+    cacheTag('minerals', 'photos');
 
     const photosQuery = await fetchMinerals({ 
         filterObj: filterObj.associates ? { 
@@ -97,4 +110,11 @@ const Page = async (
     );
 };
 
-export default Page;
+// The page shell is static; the results depend on the query string, so they stream in.
+export default function Page(props: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
+    return (
+        <Suspense fallback={<main className="min-h-screen" />}>
+            <Results searchParams={props.searchParams} />
+        </Suspense>
+    );
+}
