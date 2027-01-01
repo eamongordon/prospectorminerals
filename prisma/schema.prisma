@@ -148,6 +148,21 @@ model Locality {
   @@index([slug])
 }
 
+// Full-row version history. Rows are written by the database triggers in
+// prisma/revisions.sql (applied on every deploy), never by the app.
+model Revision {
+  id        Int      @id @default(autoincrement())
+  tableName String // "Mineral", "Locality", "Post", "Photo" or a link table
+  rowId     String // the row's id; for link tables, its key columns joined by ":"
+  version   Int // 1, 2, 3... per row; the highest is the current version
+  operation String // INSERT, UPDATE, DELETE, BACKFILL or RESTORE
+  data      Json // the whole row as it stood after this change
+  createdAt DateTime @default(now()) // when this version went live
+  updatedAt DateTime @default(now()) // last write folded into this version
+
+  @@unique([tableName, rowId, version])
+}
+
 model PhotoOnMineral {
   mineral    Mineral  @relation(fields: [mineralId], references: [id])
   mineralId  String // relation scalar field (used in the `@relation` attribute above)
