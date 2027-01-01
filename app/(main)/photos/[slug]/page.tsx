@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata, ResolvingMetadata } from 'next'
 import prisma from '@/lib/prisma';
 import { cacheLife, cacheTag } from 'next/cache';
+import { shortLocalityName } from '@/lib/utils';
 
 type Props = {
     params: Promise<{ slug: string }>
@@ -29,7 +30,13 @@ async function getPhotoMetadata(id: string) {
             name: true,
             description: true,
             image: true,
-            imageBlurhash: true
+            imageBlurhash: true,
+            locality_fallback: true,
+            locality: {
+                select: {
+                    name: true
+                }
+            }
         }
     });
 }
@@ -40,8 +47,13 @@ export async function generateMetadata(props: Props, parent: ResolvingMetadata):
 
     const parentData = await parent;
     const previousImages = parentData.openGraph?.images || [];
+    const locality = result?.locality?.name || result?.locality_fallback;
+    const title = result?.name
+        ? (locality ? `${result.name} from ${shortLocalityName(locality)}` : result.name)
+        : undefined;
     return {
-        title: result?.name,
+        // Absolute: no "| Prospector Minerals" suffix on photo pages.
+        title: title ? { absolute: title } : undefined,
         description: result?.description,
         openGraph: {
             ...parentData.openGraph,

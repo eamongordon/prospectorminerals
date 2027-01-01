@@ -137,3 +137,13 @@ export async function resizeImage(file: File, maxWidth: number, maxHeight: numbe
     reader.readAsDataURL(file);
   });
 }
+/**
+ * Shortens a locality name for page titles: when the name has more than three
+ * comma-separated parts, keeps the first part and the last two.
+ * "Smoky Hawk Mine, Crystal Peak, Teller Co., Colorado, USA" -> "Smoky Hawk Mine, Colorado, USA"
+ */
+export function shortLocalityName(name: string): string {
+  const parts = name.split(",").map((part) => part.trim()).filter(Boolean);
+  if (parts.length <= 3) return parts.join(", ");
+  return [parts[0], ...parts.slice(-2)].join(", ");
+}

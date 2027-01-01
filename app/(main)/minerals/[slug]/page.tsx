@@ -30,6 +30,7 @@ async function getMineralMetadata(slug: string) {
         },
         select: {
             name: true,
+            number: true,
             description: true,
             photos: {
                 select: {
@@ -50,8 +51,13 @@ export async function generateMetadata(props: Props, parent: ResolvingMetadata):
 
     const parentData = await parent;
     const previousImages = parentData.openGraph?.images || [];
+    // Title test: minerals with an even database number get the long title with no
+    // "| Prospector Minerals" suffix; odd-numbered ones keep the old title as a comparison group.
+    const title = result && result.number % 2 === 0
+        ? { absolute: `${result.name} Mineral: Photos, Properties and Localities` }
+        : result?.name;
     return {
-        title: result?.name,
+        title,
         description: result?.description,
         openGraph: {
             ...parentData.openGraph,

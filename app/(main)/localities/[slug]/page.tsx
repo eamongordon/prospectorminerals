@@ -12,6 +12,7 @@ import { MineralListItem } from '@/types/types';
 import type { Metadata, ResolvingMetadata } from 'next'
 import prisma from '@/lib/prisma';
 import { cacheLife, cacheTag } from 'next/cache';
+import { shortLocalityName } from '@/lib/utils';
 import { convertLocalityDataToComponentType } from '@/types/prisma';
 
 type Props = {
@@ -51,7 +52,8 @@ export async function generateMetadata(props: Props, parent: ResolvingMetadata):
     const parentData = await parent;
     const previousImages = parentData.openGraph?.images || [];
     return {
-        title: result?.name,
+        // Absolute: no "| Prospector Minerals" suffix on locality pages.
+        title: result ? { absolute: `${shortLocalityName(result.name)}: Minerals and Photos` } : undefined,
         description: result?.description,
         openGraph: {
             ...parentData.openGraph,
