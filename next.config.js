@@ -1,3 +1,5 @@
+const path = require('path');
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     cacheComponents: true,
@@ -17,6 +19,10 @@ const nextConfig = {
             { hostname: "lh3.googleusercontent.com", pathname: '/a/**' },
         ],
         qualities: [25, 50, 75]
+    },
+    webpack: (config) => {
+        config.resolve.alias['@tiptap/pm/view$'] = path.join(__dirname, 'lib/prosemirror-view-compat.mjs');
+        return config;
     },
     async redirects() {
         return [
