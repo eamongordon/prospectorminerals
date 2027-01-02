@@ -13,6 +13,7 @@ export default function PhotoSlugImage({ src, blurDataURL, alt }: { src?: string
                 src={src ? src : '/Cavansite-45.jpeg'}
                 blurDataURL={blurDataURL || undefined}
                 alt={alt ? alt : ""}
+                priority
                 {...expanded ? {
                     height: 1000, width: 1000, style: {
                         width: '100%',
@@ -22,7 +23,7 @@ export default function PhotoSlugImage({ src, blurDataURL, alt }: { src?: string
             />
             <div className="absolute text-white inset-0 flex gap-2 justify-center items-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-in-out">
                 {expanded ? (<Minimize />) : (<Expand />)}
-                <h3 className="text-sm sm:text-xl font-medium">Click to {expanded ? "Collapse" : "Expand"}</h3>
+                <span className="text-sm sm:text-xl font-medium">Click to {expanded ? "Collapse" : "Expand"}</span>
             </div>
         </div>
     )

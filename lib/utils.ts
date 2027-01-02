@@ -147,3 +147,17 @@ export function shortLocalityName(name: string): string {
   if (parts.length <= 3) return parts.join(", ");
   return [parts[0], ...parts.slice(-2)].join(", ");
 }
+
+/**
+ * Plain text for a page's search description: the opening paragraph only,
+ * with Markdown links and emphasis reduced to their words.
+ */
+export function metaDescription(text?: string | null): string | undefined {
+  if (!text) return undefined;
+  return text
+    .trim()
+    .split(/\n\s*\n/)[0]
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/\*+([^*]+)\*+/g, "$1")
+    .replace(/\s+/g, " ");
+}

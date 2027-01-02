@@ -27,6 +27,14 @@ const nextConfig = {
                 destination: 'https://www.prospectorminerals.com/:path*',
                 permanent: true,
             },
+            // old addresses Google still visits
+            { source: '/home', destination: '/', permanent: true },
+            { source: '/mineral-database/sal-ammoniac', destination: '/minerals/salammoniac', permanent: true },
+            { source: '/minerals/sal-ammoniac', destination: '/minerals/salammoniac', permanent: true },
+            { source: '/articles/native-elements-minerals', destination: '/articles/native-elements-mineral-classes', permanent: true },
+            { source: '/articles/halide-minerals', destination: '/articles/halides-mineral-classes', permanent: true },
+            { source: '/articles/oxide-minerals', destination: '/articles/oxides-mineral-classes', permanent: true },
+            { source: '/articles/phosphate-minerals', destination: '/articles/phosphates-mineral-classes', permanent: true },
             {
                 source: '/post/:path*',
                 destination: '/articles/:path*',

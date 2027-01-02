@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 import type { Metadata, ResolvingMetadata } from 'next'
 import prisma from '@/lib/prisma';
 import { cacheLife, cacheTag } from 'next/cache';
+import { metaDescription } from '@/lib/utils';
 
 type Props = {
     params: Promise<{ slug: string }>
@@ -58,7 +59,7 @@ export async function generateMetadata(props: Props, parent: ResolvingMetadata):
         : result?.name;
     return {
         title,
-        description: result?.description,
+        description: metaDescription(result?.description),
         openGraph: {
             ...parentData.openGraph,
             images: result?.photos[0]?.photo.image ? [result?.photos[0].photo.image] : previousImages,

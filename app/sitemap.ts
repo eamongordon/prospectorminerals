@@ -11,12 +11,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         },
         {
             url: `${baseUrl}/policy`
-        },
-        {
-            url: `${baseUrl}/login`
-        },
-        {
-            url: `${baseUrl}/signup`
         }
     ]
 }

@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata, ResolvingMetadata } from 'next'
 import prisma from '@/lib/prisma';
 import { cacheLife, cacheTag } from 'next/cache';
-import { shortLocalityName } from '@/lib/utils';
+import { absoluteUrl, baseUrl, shortLocalityName } from '@/lib/utils';
 
 type Props = {
     params: Promise<{ slug: string }>
@@ -80,18 +80,37 @@ async function PhotoPage({ id }: { id: string }) {
     } else {
         photo = photoResult.results[0];
     }
+    const locality = photo.locality?.name || photo.locality_fallback;
+    const caption = photo.name
+        ? (locality && locality !== "Unknown" ? `${photo.name} from ${shortLocalityName(locality)}` : photo.name)
+        : undefined;
+    // tells search engines what the photo shows and who to credit
+    const jsonLd = photo.image ? {
+        "@context": "https://schema.org",
+        "@type": "ImageObject",
+        contentUrl: absoluteUrl(photo.image),
+        name: caption,
+        description: photo.description || undefined,
+        mainEntityOfPage: `${baseUrl}/photos/${id}`,
+        creditText: "Prospector Minerals",
+        creator: { "@type": "Organization", name: "Prospector Minerals", url: baseUrl },
+    } : null;
     return (
         <main>
+            {jsonLd && <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+            />}
             <div className='flex-col space-y-5 max-w-(--breakpoint-md) mx-auto py-5'>
                 <div className='mx-auto px-8'>
                     <PhotoSlugImage
                         src={photo.image || undefined}
-                        alt={photo.name || undefined}
+                        alt={caption}
                         blurDataURL={photo.imageBlurhash || undefined}
                     />
                 </div>
                 <div className='flex-col items-center justify-start px-8 text-left space-y-3'>
-                    <p className='text-4xl font-semibold'>{photo.name ? photo.name : ""}</p>
+                    <h1 className='text-4xl font-semibold'>{photo.name ? photo.name : ""}</h1>
                     <p className='text-lg font-semibold'>{photo.locality ? photo.locality.name : photo.locality_fallback}</p>
                     {photo.specimen_height && photo.specimen_length && photo.specimen_width ?
                         <p className='text-base'>{`${photo.specimen_length} x ${photo.specimen_width} x ${photo.specimen_height} cm`}</p>
