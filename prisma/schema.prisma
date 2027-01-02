@@ -149,7 +149,7 @@ model Locality {
 }
 
 // Full-row version history. Rows are written by the database triggers in
-// prisma/revisions.sql (applied on every deploy), never by the app.
+// prisma/revisions.sql (applied with `npm run db:deploy`), never by the app.
 model Revision {
   id        Int      @id @default(autoincrement())
   tableName String // "Mineral", "Locality", "Post", "Photo" or a link table

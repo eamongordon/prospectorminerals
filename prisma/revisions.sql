@@ -5,8 +5,9 @@
 -- state. Because this runs inside Postgres it also catches writes made with
 -- psql, not only writes made by the app.
 --
--- This file is applied on every deploy (npm run db:deploy) right after
--- `prisma db push`, and is safe to run any number of times.
+-- Apply it by hand with `npm run db:deploy` (which runs `prisma db push` and
+-- then this file) whenever the schema or this file changes. Deploys do not run
+-- it. It is safe to run any number of times.
 --
 -- Useful queries:
 --   History of one page:
