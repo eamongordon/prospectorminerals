@@ -26,13 +26,26 @@ export const isMediaUrl = (url: string | null | undefined): url is string =>
 
 const keyFromUrl = (url: string) => decodeURIComponent(url.slice(MEDIA_PREFIX.length));
 
-/** Stores a file in the bucket and returns the site-relative URL it is served from. */
-export async function putMedia(key: string, file: Blob) {
+const MAX_MEDIA_BYTES = 50 * 1024 * 1024;
+
+// The type is read from the file's own first bytes, since the one sent with it can be anything.
+const IMAGE_SIGNATURES = [
+  { type: "image/png", extension: "png", bytes: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] },
+  { type: "image/jpeg", extension: "jpeg", bytes: [0xff, 0xd8, 0xff] },
+];
+
+/** Stores a PNG or JPEG as "<name>.<extension>" and returns the site-relative URL it is served from. */
+export async function putMedia(name: string, file: Blob) {
+  if (file.size > MAX_MEDIA_BYTES) throw new Error("File size too big (max 50MB)");
+  const body = Buffer.from(await file.arrayBuffer());
+  const image = IMAGE_SIGNATURES.find(({ bytes }) => bytes.every((byte, i) => body[i] === byte));
+  if (!image) throw new Error("Invalid file type (must be .png, .jpg, or .jpeg)");
+  const key = `${name}.${image.extension}`;
   await getClient().send(new PutObjectCommand({
     Bucket: process.env.S3_BUCKET,
     Key: key,
-    Body: Buffer.from(await file.arrayBuffer()),
-    ContentType: file.type || undefined,
+    Body: body,
+    ContentType: image.type,
   }));
   return `${MEDIA_PREFIX}${encodeURIComponent(key)}`;
 }

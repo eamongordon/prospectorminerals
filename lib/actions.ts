@@ -47,16 +47,9 @@ export const editUser = async (
         where: { id: session.user.id },
         select: { image: true },
       });
+      value = formData ? await putMedia(nanoid(), formData.get(key) as File) : null;
       if (current?.image && isMediaUrl(current.image)) {
         await deleteMedia(current.image);
-      }
-      if (formData) {
-        const file = formData.get(key) as File;
-        const filename = `${nanoid()}.${file.type.split("/")[1]}`;
-
-        value = await putMedia(filename, file);
-      } else {
-        value = null;
       }
       key = "image";
     }
@@ -99,9 +92,7 @@ export const createPhotoBulk = async (
     const newItems = await Promise.all(itemArray.map(async (obj: any) => {
       const fetchRes = await fetch(obj.image);
       const imageBlob = await fetchRes.blob();
-      const filename = `${obj.id}.${obj.fileExtension.split("/")[1]}`;
-
-      const url = await putMedia(filename, imageBlob);
+      const url = await putMedia(obj.id, imageBlob);
       const blurhash = await getBlurDataURL(`${baseUrl}${url}`);
       obj.fileExtension = undefined;
       if (obj.specimen_height) {
@@ -506,9 +497,7 @@ export const updatePostMetadata = async (
     let response;
     if (key === "image") {
       const file = formData.get("image") as File;
-      const filename = `${nanoid()}.${file.type.split("/")[1]}`;
-
-      const url = await putMedia(filename, file);
+      const url = await putMedia(nanoid(), file);
 
       const blurhash = await getBlurDataURL(`${baseUrl}${url}`);
 
