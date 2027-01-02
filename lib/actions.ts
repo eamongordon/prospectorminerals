@@ -20,6 +20,9 @@ export interface FormSubmitObj {
   slug?: string;
 };
 
+// The only fields people can change about their own account
+const EDITABLE_USER_FIELDS = ["name", "email", "password", "avatar"];
+
 export const editUser = async (
   { formData, key }: FormSubmitObj
 ) => {
@@ -29,14 +32,23 @@ export const editUser = async (
       error: "Not authenticated",
     };
   }
+  if (!EDITABLE_USER_FIELDS.includes(key) || (key !== "avatar" && typeof formData !== "string")) {
+    return {
+      error: "Invalid field",
+    };
+  }
   let value = formData;
 
   try {
     if (key === 'password') {
       value = await hash(value, 10);
-    } else if (key === "image" || key === "avatar") {
-      if (isMediaUrl(session.user.image)) {
-        await deleteMedia(session.user.image);
+    } else if (key === "avatar") {
+      const current = await prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { image: true },
+      });
+      if (current?.image && isMediaUrl(current.image)) {
+        await deleteMedia(current.image);
       }
       if (formData) {
         const file = formData.get(key) as File;
@@ -55,6 +67,7 @@ export const editUser = async (
       data: {
         [key]: value,
       },
+      select: { id: true, name: true, email: true, image: true },
     });
     return response;
   } catch (error: any) {
@@ -346,8 +359,12 @@ export const deleteUser = async () => {
     if (!session?.user.id) {
       throw new Error("Not authenticated");
     } else {
-      if (isMediaUrl(session.user.image)) {
-        await deleteMedia(session.user.image);
+      const current = await prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { image: true },
+      });
+      if (current?.image && isMediaUrl(current.image)) {
+        await deleteMedia(current.image);
       }
       const response = await prisma.user.delete({
         where: {

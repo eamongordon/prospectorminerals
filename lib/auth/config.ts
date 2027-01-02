@@ -54,13 +54,13 @@ export default {
                 token.roles = user.roles;
             }
             if (trigger === "update") {
-                const sessionKeyList = Object.keys(session);
-                sessionKeyList.forEach(async (key) => {
-                    // forbid user from updating roles from client side
-                    if (key !== 'roles') {
-                        token[key] = session[key];
+                // only the display fields the settings page sends
+                for (const key of ["name", "email", "picture"] as const) {
+                    const value = session?.[key];
+                    if (typeof value === "string" || value === null) {
+                        token[key] = value;
                     }
-                });
+                }
             }
             return token;
         },
